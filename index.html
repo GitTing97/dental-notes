@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dental Note Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f5f3ef;
+    --surface: #ffffff;
+    --border: #e0ddd7;
+    --border-strong: #c8c4bc;
+    --text: #1a1917;
+    --text-muted: #6b6760;
+    --text-hint: #9e9b96;
+    --accent: #2d5a3d;
+    --accent-light: #e8f0eb;
+    --accent-hover: #234830;
+    --tag-bg: #f0ede8;
+    --tag-hover: #e4e0da;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo-mark {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-mark svg { width: 18px; height: 18px; fill: white; }
+
+  header h1 {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  header span {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-left: 4px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    max-width: 1100px;
+    margin: 0 auto;
+    min-height: calc(100vh - 65px);
+  }
+
+  .panel {
+    padding: 2rem;
+    border-right: 1px solid var(--border);
+  }
+  .panel-right { border-right: none; }
+
+  .panel-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .field { margin-bottom: 1.25rem; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    transition: border-color 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(45,90,61,0.08);
+  }
+  textarea { resize: vertical; line-height: 1.6; }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6760' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .tags-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    letter-spacing: 0.02em;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.5rem; }
+  .tag {
+    font-size: 12px;
+    padding: 5px 10px;
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.12s;
+    font-family: var(--sans);
+    line-height: 1;
+  }
+  .tag:hover { background: var(--tag-hover); border-color: var(--border-strong); color: var(--text); }
+  .tag.active { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+
+  .btn-row { display: flex; gap: 8px; margin-top: 1.5rem; }
+
+  .btn {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.12s;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .btn:hover { background: var(--tag-bg); }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .output-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: pre-wrap;
+    min-height: 300px;
+    position: relative;
+  }
+
+  .output-placeholder {
+    color: var(--text-hint);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-style: italic;
+  }
+
+  .output-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .copy-feedback {
+    font-size: 12px;
+    color: var(--accent);
+    align-self: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .copy-feedback.show { opacity: 1; }
+
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .status-bar {
+    font-size: 11px;
+    color: var(--text-hint);
+    margin-top: 8px;
+    font-family: var(--mono);
+    min-height: 16px;
+  }
+
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    .panel { border-right: none; border-bottom: 1px solid var(--border); }
+    .panel-right { border-bottom: none; }
+    header { padding: 1rem; }
+    .panel { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 24 24"><path d="M12 2C8.5 2 6 4.5 6 7c0 1.5.6 2.8 1.5 3.8C6.5 12 6 13.5 6 15c0 3.3 2.7 7 6 7s6-3.7 6-7c0-1.5-.5-3-1.5-4.2C17.4 9.8 18 8.5 18 7c0-2.5-2.5-5-6-5z"/></svg>
+  </div>
+  <h1>Dental Note Generator <span>by Dr. [Your Name]</span></h1>
+</header>
+
+<div class="layout">
+  <div class="panel">
+    <div class="panel-title">Procedure details</div>
+
+    <div class="field">
+      <label>Procedure type</label>
+      <select id="proc-type" onchange="renderTags()">
+        <option value="extraction">Extraction — surgical</option>
+        <option value="extraction-simple">Extraction — simple</option>
+        <option value="composite">Composite restoration</option>
+        <option value="rct">Root canal treatment</option>
+        <option value="crown">Crown preparation</option>
+        <option value="scale-clean">Scale & clean</option>
+        <option value="custom">Custom / other</option>
+      </select>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>Tooth / site</label>
+        <input type="text" id="tooth" placeholder="e.g. 46, 18, UL1" />
+      </div>
+      <div class="field">
+        <label>Anaesthetic</label>
+        <input type="text" id="anaes" placeholder="e.g. 2×2.2ml arti 4% 1:100k IDB" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Additional shorthand notes</label>
+      <textarea id="extra" rows="4" placeholder="e.g. env flap, gutter section, resorb suture monosyn 3-0, abx prescribed, pt well on discharge"></textarea>
+    </div>
+
+    <div class="tags-label">Quick-add</div>
+    <div class="tags" id="quick-tags"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="gen-btn" onclick="generateNote()">Generate note</button>
+      <button class="btn" onclick="clearAll()">Clear</button>
+    </div>
+    <div class="status-bar" id="status"></div>
+  </div>
+
+  <div class="panel panel-right">
+    <div class="panel-title">Clinical note</div>
+    <div class="output-area" id="output">
+      <span class="output-placeholder">Fill in the procedure details and click Generate note.</span>
+    </div>
+    <div class="output-actions">
+      <button class="btn" onclick="copyNote()">Copy to clipboard</button>
+      <span class="copy-feedback" id="copy-feedback">Copied!</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const quickTagSets = {
+  extraction: [
+    "declined RCT/extirpation",
+    "declined specialist referral",
+    "warned OAC risk",
+    "nerve damage warning",
+    "dry socket — no smoking",
+    "abx prescribed",
+    "nil abx allergy",
+    "resorb suture placed",
+    "POIG given",
+    "pt well on discharge"
+  ],
+  "extraction-simple": [
+    "declined specialist referral",
+    "warned bleeding/pain/swelling",
+    "dry socket — no smoking",
+    "POIG given",
+    "pt well on discharge"
+  ],
+  composite: [
+    "shade selected",
+    "rubber dam used",
+    "bonding agent applied",
+    "occlusion checked",
+    "pt satisfied with result",
+    "recall advised"
+  ],
+  rct: [
+    "declined extraction",
+    "WL confirmed on xray",
+    "rubber dam placed",
+    "interim dressing placed",
+    "pt well on discharge",
+    "review appointment advised"
+  ],
+  crown: [
+    "temp crown placed",
+    "occlusion adjusted",
+    "shade taken",
+    "lab prescription sent",
+    "pt satisfied",
+    "fit appointment to follow"
+  ],
+  "scale-clean": [
+    "OHI given",
+    "periodontal charting done",
+    "no referral indicated",
+    "6-month recall advised"
+  ],
+  custom: []
+};
+
+const activeTags = new Set();
+
+function renderTags() {
+  activeTags.clear();
+  const type = document.getElementById('proc-type').value;
+  const container = document.getElementById('quick-tags');
+  container.innerHTML = '';
+  (quickTagSets[type] || []).forEach(tag => {
+    const el = document.createElement('span');
+    el.className = 'tag';
+    el.textContent = tag;
+    el.onclick = () => {
+      if (activeTags.has(tag)) {
+        activeTags.delete(tag);
+        el.classList.remove('active');
+      } else {
+        activeTags.add(tag);
+        el.classList.add('active');
+      }
+    };
+    container.appendChild(el);
+  });
+}
+
+const templates = {
+  extraction: (tooth, anaes, extra, tags) => {
+    const tagStr = [...tags].join(', ');
+    return `RFA: Surgical extraction${tooth ? ' — tooth ' + tooth : ''}.
+
+Confirmed patient declined alternative options including RCT and/or extirpation. Patient declined specialist referral; informed that complications may require specialist referral and additional fees may apply.
+
+Risks discussed: bleeding, pain, bruising, swelling, infection, dry socket (no smoking advised), OAC risk for upper molars, nerve damage risk for lower molars. Treatment quoted; patient accepted with nil further questions.
+
+Local anaesthetic: ${anaes || '[anaesthetic details]'}.
+
+${extra ? extra + '\n\n' : ''}${tagStr ? '(' + tagStr + ')\n\n' : ''}Haemostasis achieved with biting gauze. Post-operative instructions given verbally and in writing (POIG). PRN ibuprofen (max 2400mg/day) and paracetamol (max 4000mg/day) advised. Warm salt rinse or mouthwash from day 2.
+
+Pain typically peaks day 3–4 before improving. Patient warned to present if signs of systemic infection develop within approximately 1 week post-op.
+
+Patient well on discharge. Recall for check-up and clean advised.`;
+  },
+  "extraction-simple": (tooth, anaes, extra, tags) => {
+    return `RFA: Simple extraction${tooth ? ' — tooth ' + tooth : ''}.
+
+Risks discussed: bleeding, pain, bruising, swelling, infection, dry socket. Treatment quoted and accepted.
+
+Local anaesthetic: ${anaes || '[anaesthetic details]'}.
+
+Tooth delivered with forceps without complication. Haemostasis achieved with biting gauze.${extra ? '\n\n' + extra : ''}${[...tags].length ? '\n\n' + [...tags].join(', ') + '.' : ''}
+
+Post-operative instructions given verbally and in writing. PRN analgesia advised. Patient well on discharge.`;
+  },
+  composite: (tooth, anaes, extra, tags) => {
+    return `RFA: Composite restoration${tooth ? ' — tooth ' + tooth : ''}.
+
+Restorative options discussed; patient consented to direct composite restoration.
+
+Local anaesthetic: ${anaes || '[anaesthetic details]'}.
+
+Cavity prepared; caries/defective material removed. Bonding agent applied per protocol. Composite placed and light-cured incrementally. Occlusion checked and adjusted.${extra ? '\n\n' + extra : ''}${[...tags].length ? '\n\n' + [...tags].join(', ') + '.' : ''}
+
+Patient well on discharge. Recall advised.`;
+  },
+  rct: (tooth, anaes, extra, tags) => {
+    return `RFA: Root canal treatment${tooth ? ' — tooth ' + tooth : ''}.
+
+Endodontic options discussed; patient declined extraction and consented to RCT. Risks and success rates explained.
+
+Local anaesthetic: ${anaes || '[anaesthetic details]'}.
+
+Rubber dam placed. Access cavity prepared. Working length confirmed radiographically. Canals instrumented and irrigated per protocol.${extra ? '\n\n' + extra : ''}${[...tags].length ? '\n\n' + [...tags].join(', ') + '.' : ''}
+
+Patient well on discharge. Review / completion appointment advised.`;
+  },
+  crown: (tooth, anaes, extra, tags) => {
+    return `RFA: Crown preparation${tooth ? ' — tooth ' + tooth : ''}.
+
+Crown indicated; risks and alternatives discussed. Patient consented.
+
+Local anaesthetic: ${anaes || '[anaesthetic details]'}.
+
+Tooth prepared to crown dimensions. Impression / digital scan taken. Temporary crown placed and occlusion adjusted.${extra ? '\n\n' + extra : ''}${[...tags].length ? '\n\n' + [...tags].join(', ') + '.' : ''}
+
+Patient well on discharge. Crown fit appointment to follow.`;
+  },
+  "scale-clean": (_tooth, _anaes, extra, tags) => {
+    return `RFA: Scale and clean.
+
+Full-mouth scaling and prophylaxis completed. ${extra ? extra + '\n\n' : ''}${[...tags].length ? [...tags].join(', ') + '.\n\n' : ''}Oral hygiene instruction given. Patient well on discharge. Recall advised.`;
+  },
+  custom: (tooth, anaes, extra, tags) => {
+    return `RFA: ${tooth || '[procedure / site]'}.
+
+${anaes ? 'Local anaesthetic: ' + anaes + '.\n\n' : ''}${extra || '[clinical notes]'}${[...tags].length ? '\n\n' + [...tags].join(', ') + '.' : ''}
+
+Patient well on discharge.`;
+  }
+};
+
+async function generateNote() {
+  const type = document.getElementById('proc-type').value;
+  const tooth = document.getElementById('tooth').value.trim();
+  const anaes = document.getElementById('anaes').value.trim();
+  const extra = document.getElementById('extra').value.trim();
+  const output = document.getElementById('output');
+  const btn = document.getElementById('gen-btn');
+  const status = document.getElementById('status');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Generating…';
+  status.textContent = 'Calling AI…';
+  output.innerHTML = '<span class="output-placeholder">Generating your note…</span>';
+
+  const baseNote = templates[type] ? templates[type](tooth, anaes, extra, activeTags) : '';
+
+  const prompt = `You are a dental clinical note assistant. Rewrite the following draft clinical note into clean, professional dental documentation language. Keep it concise and factual. Preserve all clinical details. Do not add information not implied by the draft. Output only the final note text — no preamble, no commentary.
+
+Draft:
+${baseNote}`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(b => b.text || '').join('') || '';
+    output.textContent = text || baseNote;
+    status.textContent = 'Note ready.';
+  } catch (e) {
+    output.textContent = baseNote;
+    status.textContent = 'AI unavailable — showing template note.';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = 'Generate note';
+}
+
+function copyNote() {
+  const text = document.getElementById('output').textContent;
+  const feedback = document.getElementById('copy-feedback');
+  if (text && !text.includes('Fill in the procedure') && !text.includes('Generating your note')) {
+    navigator.clipboard.writeText(text).then(() => {
+      feedback.classList.add('show');
+      setTimeout(() => feedback.classList.remove('show'), 2000);
+    });
+  }
+}
+
+function clearAll() {
+  document.getElementById('tooth').value = '';
+  document.getElementById('anaes').value = '';
+  document.getElementById('extra').value = '';
+  document.getElementById('output').innerHTML = '<span class="output-placeholder">Fill in the procedure details and click Generate note.</span>';
+  document.getElementById('status').textContent = '';
+  activeTags.clear();
+  document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+}
+
+renderTags();
+</script>
+</body>
+</html>
